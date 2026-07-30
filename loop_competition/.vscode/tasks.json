@@ -9,7 +9,7 @@
                 "-g",
                 "${workspaceFolder}/main.cpp",
                 "-o",
-                "${workspaceFolder}/main"
+                "${workspaceFolder}/main.o"
             ],
             "group": {
                 "kind": "build",
