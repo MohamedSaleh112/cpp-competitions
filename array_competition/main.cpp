@@ -4,6 +4,7 @@
 #include <ctime>
 #include <cassert>
 #include <limits>
+
 using namespace std;
 
 int get_second_max(int arr[], const size_t size) {
@@ -103,13 +104,13 @@ int sliding_window_max_sum_opt(int arr[], size_t arr_size, size_t sliding_window
 
     int sliding_window_max = 0;
 
-    for(int i = 0; i < sliding_window; i++) {
+    for(size_t i = 0; i < sliding_window; i++) {
         sliding_window_max += arr[i];
     }
 
     int temp_max = sliding_window_max;
 
-    for(int i = 1; i < arr_size - sliding_window + 1; i++) {
+    for(size_t i = 1; i < arr_size - sliding_window + 1; i++) {
         temp_max = temp_max - arr[i - 1] + arr[i + sliding_window - 1];
 
         if(temp_max > sliding_window_max) {
@@ -119,16 +120,24 @@ int sliding_window_max_sum_opt(int arr[], size_t arr_size, size_t sliding_window
     return sliding_window_max;
 }
 
+void TEST_sliding_window_max_sum()
+{
+    int arr[] = {1, 2, 3, 4, 5, 6, 7};
+    cout << sliding_window_max_sum(arr, 7, 3) << endl;
+    cout << sliding_window_max_sum_opt(arr, 7, 3) << endl;
+}
+
 void add_to_sorted_array(int src_arr[], size_t sub_array_size, int num) {
     for(size_t i = 0; i < sub_array_size; i++) {
-        if(num < src_arr[i]) {         
+        if(num < src_arr[i]) {
             for(size_t j = sub_array_size; j > i; j--) {
                 src_arr[j] = src_arr[j - 1];
             }
             src_arr[i] = num;
-            break;
+            return;
         }
     }
+    src_arr[sub_array_size] = num;
 }
 
 void sort_array(int arr[], size_t arr_size) {
@@ -145,19 +154,179 @@ void TEST_sort() {
     int cpy[ARR_SIZE];
 
     for(size_t test = 0; test < NUM_TESTS; test++) {
-        for(int i = 0; i < ARR_SIZE; i++) {
+        for(size_t i = 0; i < ARR_SIZE; i++) {
             arr[i] = rand() % 100;
             cpy[i] = arr[i];
         }
         sort_array(arr, ARR_SIZE);
         sort(cpy, cpy + ARR_SIZE);
 
-        for(int i = 0; i < ARR_SIZE; i++) {
+        for(size_t i = 0; i < ARR_SIZE; i++) {
             assert(arr[i] == cpy[i]);
         }
 
     }
     cout << "Passed" << endl;
+}
+
+void TEST_sort_cases() {
+    // Sort case: Sort an array of one element
+    size_t ARR_SIZE = 1;
+    int arr[ARR_SIZE];
+    int cpy[ARR_SIZE];
+
+    cpy[0] = arr[0] = rand() % 100;
+
+    sort_array(arr, ARR_SIZE);
+    sort(cpy, cpy + ARR_SIZE);
+
+    for(size_t i = 0; i < ARR_SIZE; i++) {
+        assert(arr[i] == cpy[i]);
+    }
+    // Sort array of 2 elements (2 cases: not sorted and already sorted)
+    ARR_SIZE = 2;
+    int arr2[ARR_SIZE];
+    int cpy2[ARR_SIZE];
+    int tmp2[ARR_SIZE];
+
+    for(size_t i = 0; i < ARR_SIZE; i++) {
+        tmp2[i] = cpy2[i] = arr2[i] = rand() % 100;
+    }
+
+    sort_array(arr2, ARR_SIZE);
+    sort(cpy2, cpy2 + ARR_SIZE);
+
+    swap(tmp2[0], tmp2[1]);
+    sort_array(tmp2, ARR_SIZE);
+
+    for(size_t i = 0; i < ARR_SIZE; i++) {
+        assert(tmp2[i] == arr2[i]);
+        assert(arr2[i] == cpy2[i]);
+    }
+    // Test with array size > 2
+    ARR_SIZE = 50;
+
+    int arr3[ARR_SIZE];
+    int cpy3[ARR_SIZE];
+
+    for(size_t i = 0; i < ARR_SIZE; i++) {
+        cpy3[i] = arr3[i] = rand() % 100;
+    }
+    sort_array(arr3, ARR_SIZE);
+    sort(cpy3, cpy3 + ARR_SIZE);
+
+    for(size_t i = 0; i < ARR_SIZE; i++) {
+        assert(arr3[i] == cpy3[i]);
+    }
+    // Test arrays with negative numbers
+    int arr4[ARR_SIZE];
+    int cpy4[ARR_SIZE];
+
+    for(size_t i = 0; i < ARR_SIZE; i++) {
+        int mult_factor = (rand() > RAND_MAX/2) ? 1 : -1;
+        cpy4[i] = arr4[i] = (rand() % 100) * mult_factor;
+    }
+    sort_array(arr4, ARR_SIZE);
+    sort(cpy4, cpy4 + ARR_SIZE);
+    
+
+    for(size_t i = 0; i < ARR_SIZE; i++) {
+        assert(arr4[i] == cpy4[i]);
+    }
+
+    // Test arrays with duplicates
+    int arr5[ARR_SIZE];
+    int cpy5[ARR_SIZE];
+
+    size_t duplication_offset = rand() % 100;
+
+    for(size_t i = 0; i < ARR_SIZE; i++) {
+        if(i < duplication_offset) {
+            cpy5[i] = arr5[i] = rand() % 100;
+        }
+        else {
+            cpy5[i] = arr5[i] = cpy5[i - duplication_offset];
+        }
+    }
+
+    for(size_t i = 0; i < ARR_SIZE; i++) {
+        assert(arr5[i] == cpy5[i]);
+    }
+    sort_array(arr5, ARR_SIZE);
+    sort(cpy5, cpy5 + ARR_SIZE);
+
+    cout << "Passed" << endl;
+
+}
+
+void merge_arrays(int arr1[], size_t arr1_size, int arr2[], size_t arr2_size, int merged_array[]) {
+    size_t merged_array_size = arr1_size + arr2_size;
+
+    int arr1_index_ptr = 0;
+    int arr2_index_ptr = 0;
+    int merged_array_ptr = 0;
+
+    while(merged_array_ptr < merged_array_size) {
+        while(arr1_index_ptr < arr1_size && arr1[arr1_index_ptr] <= arr2[arr2_index_ptr]) {
+            merged_array[merged_array_ptr] = arr1[arr1_index_ptr];
+            arr1_index_ptr++;
+            merged_array_ptr++;
+        }
+
+        if(arr1_index_ptr == arr1_size) {
+            for(size_t i = arr2_index_ptr; arr2_index_ptr < arr2_size; arr2_index_ptr++, merged_array_ptr++) {
+                merged_array[merged_array_ptr] = arr2[arr2_index_ptr];
+            }
+            break;
+        }
+
+        while(arr2_index_ptr < arr2_size && arr2[arr2_index_ptr] < arr1[arr1_index_ptr]) {
+            merged_array[merged_array_ptr] = arr2[arr2_index_ptr];
+            arr2_index_ptr++;
+            merged_array_ptr++;
+        }
+
+        if(arr2_index_ptr == arr2_size) {
+            for(size_t i = arr1_index_ptr; arr1_index_ptr < arr1_size; arr1_index_ptr++, merged_array_ptr++) {
+                merged_array[merged_array_ptr] = arr1[arr1_index_ptr];
+            }
+            break;
+        }
+    } 
+}
+
+void TEST_merge_arrays() {
+    size_t ARR1_SIZE = 500;
+    size_t ARR2_SIZE = 800;
+    size_t MERGED_ARRAY_SIZE = ARR1_SIZE + ARR2_SIZE;
+
+    size_t NUM_TESTS = 1000;
+
+    int arr1[ARR1_SIZE];
+    int arr2[ARR2_SIZE];
+    int merged_array[MERGED_ARRAY_SIZE];
+
+    for(size_t test = 0; test < NUM_TESTS; test++) {
+        for(size_t i = 0; i < ARR1_SIZE; i++) {
+            merged_array[i] = arr1[i] = rand() % 1000;
+        }
+        for(size_t j = 0; j < ARR2_SIZE; j++) {
+            merged_array[ARR1_SIZE+j] = arr2[j] = rand() % 1000;
+        }
+        // Sort all arrays
+        sort(arr1, arr1 + ARR1_SIZE);
+        sort(arr2, arr2 + ARR2_SIZE);
+        sort(merged_array, merged_array + MERGED_ARRAY_SIZE);
+        // Now merge the two sorted arrays
+        int merge_sorted_array[MERGED_ARRAY_SIZE];
+        merge_arrays(arr1, ARR1_SIZE, arr2, ARR2_SIZE, merge_sorted_array);
+
+        for(size_t k = 0; k < MERGED_ARRAY_SIZE; k++) {
+            assert(merged_array[k] == merge_sorted_array[k]);
+        }
+    } 
+    
+    cout << "Perfect" << endl;
 }
 
 void print_array(int arr[], size_t arr_size) {
@@ -176,8 +345,8 @@ int main() {
     srand(static_cast<unsigned>(time(nullptr))); // seed once, so runs actually differ
     TEST_get2ndMax();
     TEST_reverseInPlace();
-    int arr[] = {1, 2, 3, 4, 5, 6, 7};
-    cout << sliding_window_max_sum(arr, 7, 3) << endl;
-    cout << sliding_window_max_sum_opt(arr, 7, 3) << endl;
+    TEST_sliding_window_max_sum();
     TEST_sort();
+    TEST_sort_cases();
+    TEST_merge_arrays();
 }
